@@ -1,9 +1,6 @@
-name: Build and Push Docker Image
+name: Legacy validation only (publishing disabled)
 
 on:
-  push:
-    branches: [ main, master ]
-    tags: [ 'v*' ]
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
@@ -16,8 +13,6 @@ on:
         description: 'jheem_analyses commit (leave empty for default in Dockerfile)'
         required: false
         default: ''
-  repository_dispatch:
-    types: [base-image-updated]
 
 env:
   GHCR_REGISTRY: ghcr.io
@@ -28,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      packages: write
+      packages: read
 
     steps:
     - name: Checkout repository
@@ -84,12 +79,13 @@ jobs:
           type=raw,value=latest,enable={{is_default_branch}}
           type=sha,prefix={{branch}}-,enable=${{ github.ref_type == 'branch' }}
 
-    - name: Build and push Docker image
+    - name: Build without publishing
       uses: docker/build-push-action@v5
       with:
         context: .
         file: ./Dockerfile
-        push: ${{ github.event_name != 'pull_request' }}
+        # Canonical publishing moved to ncsizemore/jheem-containers.
+        push: false
         tags: ${{ steps.meta-ghcr.outputs.tags }}
         labels: ${{ steps.meta-ghcr.outputs.labels }}
         platforms: linux/amd64
