@@ -86,8 +86,6 @@ jobs:
         file: ./Dockerfile
         # Canonical publishing moved to ncsizemore/jheem-containers.
         push: false
-        tags: ${{ steps.meta-ghcr.outputs.tags }}
-        labels: ${{ steps.meta-ghcr.outputs.labels }}
         platforms: linux/amd64
         cache-from: type=gha
         cache-to: type=gha,mode=max
